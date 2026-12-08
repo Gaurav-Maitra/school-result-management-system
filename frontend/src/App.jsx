@@ -1,6 +1,8 @@
 import { useState } from 'react'
 function App() {
   const [students, setStudents] = useState([])
+  const [editIndex, setEditIndex] = useState(null)
+  const [searchTerm, setSearchTerm] = useState('')
   const [student, setStudent] = useState({
     name: '',
     fatherName: '',
@@ -9,11 +11,40 @@ function App() {
     className: '',
     section: ''
   })
+  const handleEdit = (index) => {
+    setStudent(students[index])
+    setEditIndex(index)
+  }
+  const handleCancelEdit = () => {
+    setEditIndex(null)
+
+    setStudent({
+      name: '',
+      fatherName: '',
+      motherName: '',
+      rollNumber: '',
+      className: '',
+      section: ''
+    })
+  }
   const handleSubmit = (event) => {
     event.preventDefault()
+    if (
+      !student.name.trim() ||
+      !student.fatherName.trim() ||
+      !student.motherName.trim() ||
+      !student.rollNumber.trim() ||
+      !student.className ||
+      !student.section
+    ) {
+  alert("Please fill in all student details!")
+  return
+}
 
     const exists = students.some(
-      (savedStudent) => savedStudent.rollNumber === student.rollNumber
+      (savedStudent, index) =>
+        savedStudent.rollNumber === student.rollNumber &&
+        index !== editIndex
     )
 
     if (exists) {
@@ -21,7 +52,16 @@ function App() {
       return
     }
 
-    setStudents([...students, student])
+    if (editIndex !== null) {
+      const updatedStudents = [...students]
+      updatedStudents[editIndex] = student
+
+      setStudents(updatedStudents)
+      setEditIndex(null)
+    } else {
+      setStudents([...students, student])
+    }
+
     setStudent({
       name: '',
       fatherName: '',
@@ -40,12 +80,29 @@ function App() {
       setStudents(students.filter((student, i) => i !== index))
     }
   }
+  const filteredStudents = students
+    .map((student, index) => ({
+      ...student,
+      originalIndex: index
+    }))
+    .filter((student) => {
+      return (
+        student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        student.rollNumber.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+    })
 
   return (
     <div>
       <h1>School Result Management System</h1>
       <p>Welcome, Administrator!</p>
       <p>Total Students Saved: {students.length}</p>
+      <input
+        type="text"
+        placeholder="Search by name or roll number"
+        value={searchTerm}
+        onChange={(event) => setSearchTerm(event.target.value)}
+      />
       <table border="1">
         <thead>
           <tr>
@@ -60,21 +117,30 @@ function App() {
         </thead>
 
         <tbody>
-          {students.map((savedStudent, index) => (
-            <tr key={index}>
-              <td>{savedStudent.rollNumber}</td>
-              <td>{savedStudent.name}</td>
-              <td>{savedStudent.fatherName}</td>
-              <td>{savedStudent.motherName}</td>
-              <td>{savedStudent.className}</td>
-              <td>{savedStudent.section}</td>
-              <td>
-                <button onClick={() => handleDelete(index)}>
-                  Delete
-                </button>
-              </td>
+          {filteredStudents.length > 0 ? (
+            filteredStudents.map((student) => (
+              <tr key={student.originalIndex}>
+                <td>{student.rollNumber}</td>
+                <td>{student.name}</td>
+                <td>{student.fatherName}</td>
+                <td>{student.motherName}</td>
+                <td>{student.className}</td>
+                <td>{student.section}</td>
+                <td>
+                  <button onClick={() => handleEdit(student.originalIndex)}>
+                    Edit
+                  </button>
+                  <button onClick={() => handleDelete(student.originalIndex)}>
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan="7">No students found.</td>
             </tr>
-          ))}
+          )}
         </tbody>
       </table>
 
@@ -172,7 +238,14 @@ function App() {
 
     </select>
   )}
-  <button type="submit">Save Student</button>
+  <button type="submit">
+    {editIndex !== null ? 'Update Student' : 'Save Student'}
+  </button>
+  {editIndex !== null && (
+    <button type="button" onClick={handleCancelEdit}>
+      Cancel Edit
+    </button>
+  )}
   </form>
   </div>
   )
