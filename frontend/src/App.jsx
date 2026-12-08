@@ -103,6 +103,10 @@ function App() {
         value={searchTerm}
         onChange={(event) => setSearchTerm(event.target.value)}
       />
+      
+      <button onClick={() => setSearchTerm('')}>
+        Clear Search
+      </button>
       <table border="1">
         <thead>
           <tr>
