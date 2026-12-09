@@ -41,9 +41,17 @@ function App() {
   return
 }
 
+    const normalizedRollNumber = student.rollNumber.trim()
+    if (!/^\d+$/.test(normalizedRollNumber)) {
+      alert("Roll number must contain digits only!")
+      return
+    }
+
     const exists = students.some(
       (savedStudent, index) =>
-        savedStudent.rollNumber === student.rollNumber &&
+        savedStudent.rollNumber.trim() === normalizedRollNumber &&
+        savedStudent.className === student.className &&
+        savedStudent.section === student.section &&
         index !== editIndex
     )
 
@@ -185,6 +193,7 @@ function App() {
     />
     <input
       type="text"
+      inputMode="numeric"
       placeholder="Enter roll number"
       value={student.rollNumber}
       onChange={(event) =>
