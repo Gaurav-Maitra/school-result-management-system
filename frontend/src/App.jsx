@@ -1,6 +1,9 @@
 import { useState } from 'react'
 function App() {
   const [students, setStudents] = useState([])
+  const [academicYears, setAcademicYears] = useState([])
+  const [activeAcademicYear, setActiveAcademicYear] = useState('')
+  const [newAcademicYear, setNewAcademicYear] = useState('')
   const [editIndex, setEditIndex] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [student, setStudent] = useState({
@@ -11,6 +14,34 @@ function App() {
     className: '',
     section: ''
   })
+  const handleAddAcademicYear = () => {
+    if (!newAcademicYear.trim()) {
+      alert("Please enter an academic year!")
+      return
+    }
+    const yearPattern = /^(\d{4})-(\d{4})$/
+    const match = newAcademicYear.trim().match(yearPattern)
+
+    if (!match || Number(match[2]) !== Number(match[1]) + 1) {
+      alert("Please enter a valid academic year, e.g. 2026-2027!")
+      return
+    }
+    if (!newAcademicYear.trim()) {
+      alert("Please enter an academic year!")
+      return
+    }
+
+    if (academicYears.includes(newAcademicYear.trim())) {
+      alert("This academic year already exists!")
+      return
+    }
+
+    setAcademicYears([...academicYears, newAcademicYear.trim()])
+    setNewAcademicYear('')
+  }
+  const handleActivateAcademicYear = (year) => {
+    setActiveAcademicYear(year)
+  }
   const handleEdit = (index) => {
     setStudent(students[index])
     setEditIndex(index)
@@ -105,6 +136,51 @@ function App() {
       <h1>School Result Management System</h1>
       <p>Welcome, Administrator!</p>
       <p>Total Students Saved: {students.length}</p>
+      <h2>Academic Year Management</h2>
+      <p>
+        Active Academic Year: {activeAcademicYear || 'No academic year activated'}
+      </p>
+
+      <input
+        type="text"
+        placeholder="Enter academic year (e.g. 2026-2027)"
+        value={newAcademicYear}
+        onChange={(event) => setNewAcademicYear(event.target.value)}
+      />
+
+      <button onClick={handleAddAcademicYear}>
+        Add Academic Year
+      </button>
+      <ul>
+        {academicYears.map((year) => (
+          <li key={year}>
+            {year}
+            <button onClick={() => handleActivateAcademicYear(year)}>
+              Activate
+            </button>
+            <button
+              onClick={() => {
+                if (activeAcademicYear === year) {
+                  alert("Deactivate this academic year before deleting it!")
+                  return
+                }
+                const confirmDelete = window.confirm(
+                  `Are you sure you want to delete ${year}?`
+                )
+
+                if (confirmDelete) {
+                  setAcademicYears(
+                    academicYears.filter((savedYear) => savedYear !== year)
+                  )
+                }
+              }}
+            >
+              Delete
+            </button>
+          </li>
+        ))}
+      </ul>
+
       <input
         type="text"
         placeholder="Search by name or roll number"
