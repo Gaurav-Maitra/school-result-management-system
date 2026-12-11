@@ -4,7 +4,7 @@ function App() {
   const [academicYears, setAcademicYears] = useState([])
   const [activeAcademicYear, setActiveAcademicYear] = useState('')
   const [newAcademicYear, setNewAcademicYear] = useState('')
-  const [editIndex, setEditIndex] = useState(null)
+  const [editStudentId, setEditStudentId] = useState(null)  
   const [searchTerm, setSearchTerm] = useState('')
   const [student, setStudent] = useState({
     name: '',
@@ -42,13 +42,16 @@ function App() {
   const handleActivateAcademicYear = (year) => {
     setActiveAcademicYear(year)
   }
-  const handleEdit = (index) => {
-    setStudent(students[index])
-    setEditIndex(index)
+  const handleEdit = (id) => {
+    const selectedStudent = students.find(
+      (savedStudent) => savedStudent.id === id
+    )
+
+    setStudent(selectedStudent)
+    setEditStudentId(id)
   }
   const handleCancelEdit = () => {
-    setEditIndex(null)
-
+    setEditStudentId(null)
     setStudent({
       name: '',
       fatherName: '',
@@ -83,7 +86,7 @@ function App() {
         savedStudent.rollNumber.trim() === normalizedRollNumber &&
         savedStudent.className === student.className &&
         savedStudent.section === student.section &&
-        index !== editIndex
+        savedStudent.id !== editStudentId
     )
 
     if (exists) {
@@ -91,15 +94,24 @@ function App() {
       return
     }
 
-    if (editIndex !== null) {
-      const updatedStudents = [...students]
-      updatedStudents[editIndex] = student
+    if (editStudentId !== null) {
+      const updatedStudents = students.map((savedStudent) =>
+        savedStudent.id === editStudentId
+          ? { ...student, id: editStudentId }
+          : savedStudent
+      )
 
       setStudents(updatedStudents)
-      setEditIndex(null)
-    } else {
-      setStudents([...students, student])
+      setEditStudentId(null)
     }
+    else {
+      const newStudent = {
+      ...student,
+      id: crypto.randomUUID()
+    }
+
+    setStudents([...students, newStudent])
+  }
 
     setStudent({
       name: '',
@@ -328,9 +340,9 @@ function App() {
     </select>
   )}
   <button type="submit">
-    {editIndex !== null ? 'Update Student' : 'Save Student'}
+    {editStudentId !== null ? 'Update Student' : 'Save Student'}
   </button>
-  {editIndex !== null && (
+  {editStudentId  !== null && (
     <button type="button" onClick={handleCancelEdit}>
       Cancel Edit
     </button>
